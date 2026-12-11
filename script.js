@@ -53,60 +53,30 @@ function setupTouchLabels() {
     guide.addEventListener("click", () => document.body.classList.toggle("show-labels"));
 }
 if (isTouch) setupTouchLabels();
-// PAGE WINDOWS
+// PAGE WINDOWS ---> one panel at a time, tracked in a single place
 const about = document.getElementById("page_about");
-var phone = document.getElementById("check_phone");
 const contact = document.getElementById("page_contact");
-const contactClose = document.getElementById("contact_close");
-var laptop = document.getElementById("check_laptop");
 const project = document.getElementById("page_project");
-const projectClose = document.getElementById("project_close");
-// MONSTER ---> ABOUT
-monster.addEventListener("click", () => {
-    about.style.display = `flex`;
-    phone.disabled = true;
-    laptop.disabled = true;
-});
-const aboutClose = document.getElementById("about_close");
-aboutClose.addEventListener("click", () => {
-    about.style.display = `none`;
-    phone.disabled = false;
-    laptop.disabled = false;
-});
-// PHONE ---> CONTACT
-phone.addEventListener("change", (e) => {
-    if (e.target.checked) {
-        contact.style.display = `flex`;
-        laptop.disabled = true;
-    }
-});
-contactClose.addEventListener("click", () => {
-    contact.style.display = `none`;
-    phone.checked = false;
-    laptop.disabled = false;
-});
-// LAPTOP ---> PROJECT
-laptop.addEventListener("change", (e) => {
-    if (e.target.checked) {
-        project.style.display = `flex`;
-        phone.disabled = true;
-
-        // PROJECTS ---> SCROLL
-        // const projectDiv = document.querySelector(".projects");
-        // document.addEventListener("mousemove", (e) => {
-        //     var projectWidth = projectDiv.clientWidth;
-        //     var mouseX = e.clientX;
-        //     if (mouseX > projectWidth / 2) {
-        //     } else {
-        //     }
-        // });
-    }
-});
-projectClose.addEventListener("click", () => {
-    project.style.display = `none`;
-    laptop.checked = false;
-    phone.disabled = false;
-});
+const phone = document.getElementById("check_phone");
+const laptop = document.getElementById("check_laptop");
+let openPanel = null;
+function showPanel(panel) {
+    if (openPanel) return;
+    openPanel = panel;
+    panel.style.display = "flex";
+    phone.disabled = laptop.disabled = true;
+}
+function hidePanel() {
+    if (!openPanel) return;
+    openPanel.style.display = "none";
+    openPanel = null;
+    phone.checked = laptop.checked = false;
+    phone.disabled = laptop.disabled = false;
+}
+monster.addEventListener("click", () => showPanel(about));    // MONSTER ---> ABOUT
+phone.addEventListener("change", () => showPanel(contact));   // PHONE ---> CONTACT
+laptop.addEventListener("change", () => showPanel(project));  // LAPTOP ---> PROJECT
+document.querySelectorAll(".page-close").forEach((btn) => btn.addEventListener("click", hidePanel));
 
 // CALENDAR
 const date = document.getElementById("date");
