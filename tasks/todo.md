@@ -1,38 +1,35 @@
-# Light toggle via CSS class + script.js cleanup
+# CSS cleanup (review item 3)
 
-Goal: the light switch only toggles a `dark` class, and every colour, image and opacity lives in CSS. Tidy the remaining JS nits and delete dead code. Rendering stays identical in both light and dark states.
-
-## Bug being fixed along the way
-
-The light handler writes `flower.style.opacity` inline. In light mode it writes `1`, and in dark mode it writes `0.5`. Inline styles beat every stylesheet rule, so after the first toggle, `#flower:hover { opacity: 0 }` (the flower fading on hover) never works again.
+Goal: remove redundant CSS without changing how anything looks. Expected saving is about 100–110 of 883 lines (~12%). The earlier review estimate of "a third" was too high.
 
 ## Tasks
 
-- [x] 1. **CSS dark state** (styles.css, next to the base rules):
-  - `body.dark { background-image: url("./img/bg_room_dark.webp"); }`
-  - `body.dark #date { color: #716552; }`
-  - `body.dark #flower { opacity: 0.5; }`
-  - `body.dark #flower:hover { opacity: 0; }` keeps the hover fade working in dark mode too, which the current code never did.
-- [x] 2. **JS light handler** becomes one line: `document.body.classList.toggle("dark", light.checked)`. Remove the `body` variable and the hard-coded URLs and colours.
-- [x] 3. **Small JS nits:**
-  - Drop the pointless `setTimeout(..., 0)` in the video `ended` handler.
-  - Plain quotes instead of template literals for constant strings, e.g. `` `none` `` → `"none"`.
-  - Calendar: `date.textContent = new Date().getDate()` instead of the `var curr` + `innerText` pair.
-- [x] 4. **Delete dead code:** the 40 commented-out lines at the end of script.js, left over from the old scroll design. They remain in git history.
+- [x] 1. **Global reset instead of 27 repeated pairs.** Add `* { margin: 0; padding: 0; }` at the top and delete every consecutive `margin: 0; padding: 0;` pair (54 lines).
+  - Safe because every element that has a browser-default margin (`p`, `hr`, `body`) already sets its own margin in a class or id rule. Those rules outrank `*`, and all 17 non-zero margin/padding values are in such rules.
+  - Not adding `box-sizing: border-box`, because it changes every element's size calculation.
+- [x] 2. **Narrow block (`@media (max-aspect-ratio: 2160 / 1620)`) only states what differs.** Drop declarations that repeat the base rule unchanged: `position`, `z-index`, `transition`, `background-*`, `opacity`, `content`, `transform`, and `display` where it is equal. Keep sizes, positions, label images, and `#word_date { display: flex }`, which differs from the base `none`.
+- [x] 3. **Delete the 8 `background-attachment: local` lines.** None of those elements scroll, so `local` behaves the same as the default `scroll`.
+- [x] 4. **`scroll-behavior: smooth` only on `html`**, not `*`. Nothing scrolls inner containers from code, so nothing visible changes.
+- [x] 5. **`overflow: scroll` → `auto`** on `.projects`, plus `overflow-y: scroll` → `auto` on `.about-container` and `.contact-container`.
+  - Intended visual change, but only on systems with always-visible scrollbars (e.g. Windows): an empty scrollbar track disappears when the content fits.
+  - macOS overlay scrollbars (and headless Firefox here) look the same.
 
-## Verification (scratchpad copies only)
+Out of scope: CSS variables for the object positions (biggest change, highest risk) as a possible later task.
 
-- [x] `node --check script.js`
-- [x] Screenshots compared with `main`, all expected to be pixel-identical:
-  - light state at 1440×900, 1100×1000, and the portrait harness
-  - dark state (light switch clicked once) at the same sizes
-  - toggled twice, back to light, which must equal the initial light state
-- [x] Panels and the intro reveal still work: re-run the single-panel click tests.
-- Limitation: headless Firefox can't hover, so the flower hover fix needs a real mouse check.
+## Verification (scratchpad copies only, with the white-page sanity check)
+
+- [x] Compare the working tree with `main` at 1440×900, 1100×1000, 844×390, and the portrait harness:
+  - room (light and dark)
+  - all labels forced visible
+  - About, Contact, Projects panels
+- [x] Expected: identical, or differences only where the room animates (guide, flower) or scrollbars fade. Each non-identical result is classified by location.
+- [x] Re-run the single-panel click tests.
+- [x] Report the final line count.
 
 ## Result
 
-- Light, dark and toggled-twice states are pixel-identical to `main` at 1440×900, 1100×1000 and in the portrait harness. Toggled twice equals the initial state.
-- The single-panel click tests give the same results as before.
-- script.js went from 127 to 87 lines.
-- Verification bug found and fixed: the test copies used for the panel screenshots in the previous task had empty `styles.css` files, so those comparisons were invalid. The panel fix was re-verified properly here: before vs after differs only in animated images and scrollbar fade, and the layout is unchanged.
+- styles.css: 883 → 783 lines (−100, ~11%), 15.5 KB → 13.5 KB.
+- Two `padding: 0` lines in the portrait block were kept on purpose. They override non-zero base padding on `.project-container` and `.projects`.
+- Room (light, dark, labels) and all panels at 1440×900, 1100×1000, 844×390, plus the portrait harnesses: identical to `main`, or differing only at the flower or guide (animated) and scrollbar thumbs (zoomed in to confirm).
+- Single-panel click tests: unchanged.
+- Noticed, not caused by this change: in landscape phone panels the "Contact" title wraps to "Conta / ct".
