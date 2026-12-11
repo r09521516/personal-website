@@ -604,6 +604,31 @@ body.dark #flower:hover {
   }
 }
 
+/* --- if Phone landscape: About / Contact use the wide paper, same as Projects */
+@media (orientation: landscape) and (max-height: 500px) {
+  .page-s {
+    width: 100vh;
+    left: calc(50vw - 50vh);
+    background-image: url("./img/bg_large.webp");
+    background-size: 122%;
+  }
+
+  .page-s .page-close {
+    right: 5%;
+  }
+
+  .about-container,
+  .contact-container {
+    margin: auto;
+    padding: 0 10px;
+    position: relative;
+    top: 4%;
+    width: 82%;
+    height: 75%;
+    max-height: none;
+  }
+}
+
 /* SWIPE HINT (portrait only) */
 #swipe_hint {
   display: none;

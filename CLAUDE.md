@@ -40,6 +40,7 @@ Three files: `index.html`, `styles.css`, `script.js` (globals, no modules). Asse
 Every element is absolutely positioned over a background image that is 2160×1620. `html` and `body` are `100vh`, not `100%`. On mobile, `100%` shrinks while the browser toolbar is showing, which would leave the background out of line with the vh-positioned objects.
 - The default rules size and position elements in **`vw`** units, for viewports wider than 2160:1620.
 - `@media (max-aspect-ratio: 2160 / 1620)` repeats every position in **`vh`** units, using the `word_*.webp` label variants instead of `word_*_d.webp`.
+- `@media (orientation: landscape) and (max-height: 500px)` (phone landscape) gives About and Contact (`.page-s`) the same wide `bg_large` paper, size and content box as Projects.
 - `@media (max-aspect-ratio: 1 / 1)` (portrait) turns `html` and `body` into a horizontally scrolling 4:3 stage, `--stage-w: 133.333vh` wide. Objects are re-anchored from `50vw` to `--stage-c: 66.667vh`. Objects positioned with `right:` are converted to `left:`, because `right` is measured from the viewport, not the stage. The monster sprite is aligned with `background-size`/`background-position` instead of `background-attachment: fixed`, which iOS ignores. script.js centres the stage on load using the same media query. Panels become `position: fixed` and shrink to `min(…vh, 92vw)` while keeping their aspect ratio.
 
 When you move or resize an element, update **every** block (vw, vh, and the portrait re-anchoring). Otherwise it will drift out of place at one of the aspect ratios.
