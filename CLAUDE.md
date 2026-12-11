@@ -20,6 +20,8 @@ Three files: `index.html`, `styles.css`, `script.js` (globals, no modules). Asse
 
 **Images are WebP.** The original PNGs are kept in `img/original_png/`, and nothing references them. `flower`, `guide`, and every `word_*` image are *animated* PNGs. Convert those with `ffmpeg -c:v libwebp_anim -loop 0`, because `cwebp` silently keeps only the first frame. The overlays use lossless encoding, while the backgrounds and `guide` use lossy at quality 80.
 
+**Link preview:** `<head>` has Open Graph tags. `img/og-image.jpg` is a 1200×630 screenshot of the room with all labels shown, taken in the post-intro state. Regenerate it if the room art changes. `og:image` must stay an absolute URL.
+
 **Intro sequence:** `#intro_video` (`img/intro.MP4`) autoplays muted. On `ended`, script.js hides it and shows `#monster`, `#flower`, and `#word_date`, which CSS hides by default with `display: none`.
 
 **Panels (About / Contact / Projects):** `#page_about`, `#page_contact` and `#page_project` are `role="dialog"`. They are shown and hidden only through `showPanel(panel, trigger)` and `hidePanel()` in script.js.
