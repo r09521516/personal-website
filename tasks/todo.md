@@ -1,35 +1,45 @@
-# CSS cleanup (review item 3)
+# Keyboard and screen-reader access (review item 4)
 
-Goal: remove redundant CSS without changing how anything looks. Expected saving is about 100–110 of 883 lines (~12%). The earlier review estimate of "a third" was too high.
+Goal: everything clickable can also be reached with Tab and used with Enter/Space, and screen readers announce what each object does. Rendering stays identical, apart from a visible focus ring when someone uses the keyboard.
+
+## Why
+
+Today the interactive objects are `<div>`s, and three of them are reached through hidden checkboxes (`input { display: none }` + `<label>`). None of them can be focused or announced. The close buttons are `<div>`s too.
 
 ## Tasks
 
-- [x] 1. **Global reset instead of 27 repeated pairs.** Add `* { margin: 0; padding: 0; }` at the top and delete every consecutive `margin: 0; padding: 0;` pair (54 lines).
-  - Safe because every element that has a browser-default margin (`p`, `hr`, `body`) already sets its own margin in a class or id rule. Those rules outrank `*`, and all 17 non-zero margin/padding values are in such rules.
-  - Not adding `box-sizing: border-box`, because it changes every element's size calculation.
-- [x] 2. **Narrow block (`@media (max-aspect-ratio: 2160 / 1620)`) only states what differs.** Drop declarations that repeat the base rule unchanged: `position`, `z-index`, `transition`, `background-*`, `opacity`, `content`, `transform`, and `display` where it is equal. Keep sizes, positions, label images, and `#word_date { display: flex }`, which differs from the base `none`.
-- [x] 3. **Delete the 8 `background-attachment: local` lines.** None of those elements scroll, so `local` behaves the same as the default `scroll`.
-- [x] 4. **`scroll-behavior: smooth` only on `html`**, not `*`. Nothing scrolls inner containers from code, so nothing visible changes.
-- [x] 5. **`overflow: scroll` → `auto`** on `.projects`, plus `overflow-y: scroll` → `auto` on `.about-container` and `.contact-container`.
-  - Intended visual change, but only on systems with always-visible scrollbars (e.g. Windows): an empty scrollbar track disappears when the content fits.
-  - macOS overlay scrollbars (and headless Firefox here) look the same.
+- [x] 1. **HTML: real buttons.**
+  - `#phone`, `#laptop`, `#light` become `<button>`s with `aria-label` ("Contact", "Projects", "Light"). The checkboxes and `<label>` wrappers are removed.
+  - `#light` gets `aria-pressed` to report its on/off state.
+  - The monster keeps its `<div>` (it contains block children) but gets `role="button"`, `tabindex="0"` and `aria-label="About"`.
+  - The three `.page-close` divs become `<button aria-label="Close">`.
+  - Panels get `role="dialog"` and `aria-labelledby` pointing at their title.
+  - Remove the obsolete `noshade` attribute from the `<hr>`s.
+- [x] 2. **CSS.**
+  - Reset button defaults (border, background, padding, font, colour) so the buttons look exactly like the old divs.
+  - Rewrite selectors that depend on the old structure: `#guide:hover ~ label #phone::after` → `#guide:hover ~ #phone::after` (base and touch blocks), and `label > div:hover`.
+  - Remove `input { display: none }`.
+  - Add a `:focus-visible` outline, and show an object's label while it has keyboard focus.
+- [x] 3. **JS.**
+  - Phone/laptop: `click` instead of checkbox `change`. While a panel is open, every trigger is `disabled`; for the monster, `aria-disabled` plus the existing guard.
+  - Light: a `click` toggles `body.dark` and `aria-pressed`.
+  - Monster: Enter/Space open About, like a button.
+  - Focus: opening a panel moves focus to its close button; Escape closes; closing returns focus to the object that opened it.
 
-Out of scope: CSS variables for the object positions (biggest change, highest risk) as a possible later task.
+## Verification (scratchpad copies only, white-page sanity check on)
 
-## Verification (scratchpad copies only, with the white-page sanity check)
+- [x] Pixel comparison with `main` for the room (light, dark, labels) and all panels at 1440×900, 1100×1000, 844×390 and the portrait harnesses. Differences are allowed only at animations or scrollbars.
+- [x] Click tests rewritten for buttons (same five sequences), plus the reopen-scroll test.
+- [x] Keyboard tests (scripted): Tab order reaches every object; Enter/Space open panels; Escape closes; focus returns to the opener; the light's `aria-pressed` flips.
+- Limitation: a real screen reader (VoiceOver) should be tried by hand.
 
-- [x] Compare the working tree with `main` at 1440×900, 1100×1000, 844×390, and the portrait harness:
-  - room (light and dark)
-  - all labels forced visible
-  - About, Contact, Projects panels
-- [x] Expected: identical, or differences only where the room animates (guide, flower) or scrollbars fade. Each non-identical result is classified by location.
-- [x] Re-run the single-panel click tests.
-- [x] Report the final line count.
+## Not in this task
+
+- Favicon: the user chose to delete the `test.icon` link (no such file existed), so the site has no favicon.
+- Resume link: left as is, per the user.
 
 ## Result
 
-- styles.css: 883 → 783 lines (−100, ~11%), 15.5 KB → 13.5 KB.
-- Two `padding: 0` lines in the portrait block were kept on purpose. They override non-zero base padding on `.project-container` and `.projects`.
-- Room (light, dark, labels) and all panels at 1440×900, 1100×1000, 844×390, plus the portrait harnesses: identical to `main`, or differing only at the flower or guide (animated) and scrollbar thumbs (zoomed in to confirm).
-- Single-panel click tests: unchanged.
-- Noticed, not caused by this change: in landscape phone panels the "Contact" title wraps to "Conta / ct".
+- Scripted behaviour tests: 19/19 pass (one panel at a time, triggers disabled while open, focus to close button and back to opener, Enter/Space on the monster, Escape, light `aria-pressed`, scroll reset, tab order, accessible names, dialog labels).
+- Rendering vs `main`: identical apart from animations and scrollbar fade, plus 4 px per `<hr>`. Without `noshade`, the line ends are the exact CSS colour instead of anti-aliased.
+- Focus ring and label appearance checked with a test-only class. Headless Firefox has no window focus, so `:focus-visible` itself needs a real Tab press to see.
