@@ -13,12 +13,10 @@ const monster = document.getElementById("monster");
 const flower = document.getElementById("flower");
 const wdate = document.getElementById("word_date");
 video.addEventListener("ended", () => {
-    setTimeout(() => {
-        video.style.display = `none`;
-        monster.style.display = `block`;
-        flower.style.display = `block`;
-        wdate.style.display = `flex`;
-    }, 0);
+    video.style.display = "none";
+    monster.style.display = "block";
+    flower.style.display = "block";
+    wdate.style.display = "flex";
     // PRELOAD images not needed until user interaction (light toggle, page windows)
     ["bg_room_dark", "bg_small", "bg_large"].forEach((name) => {
         new Image().src = `./img/${name}.webp`;
@@ -35,11 +33,11 @@ const monsterRight = document.querySelector(".rt-ver");
 function faceMonster(e) {
     const rect = monster.getBoundingClientRect();
     if (e.clientX > rect.left + rect.width / 2) {
-        monsterLeft.style.display = `none`;
-        monsterRight.style.display = `flex`;
+        monsterLeft.style.display = "none";
+        monsterRight.style.display = "flex";
     } else {
-        monsterLeft.style.display = `flex`;
-        monsterRight.style.display = `none`;
+        monsterLeft.style.display = "flex";
+        monsterRight.style.display = "none";
     }
 }
 document.addEventListener("pointermove", faceMonster);
@@ -80,52 +78,10 @@ document.querySelectorAll(".page-close").forEach((btn) => btn.addEventListener("
 
 // CALENDAR
 const date = document.getElementById("date");
-var curr = new Date();
-date.innerText = curr.getDate();
+date.textContent = new Date().getDate();
 video.addEventListener("play", () => {
-    date.style.opacity = `0.6`;
+    date.style.opacity = "0.6";
 }, { once: true });
 // LIGHT ---> dark room colours live in CSS under body.dark
 const light = document.getElementById("check_light");
 light.addEventListener("change", () => document.body.classList.toggle("dark", light.checked));
-
-// const title = document.getElementById("name-title");
-// const intro = document.getElementById("intro");
-// const lineRb = document.getElementById("line-r");
-// const lineRs = document.getElementById("line-red");
-// window.addEventListener("scroll", function () {
-//     const scrollY = window.scrollY;
-//     const ht = window.innerHeight;
-//     if (scrollY < ht * 0.35) {
-//         title.style.transform = `scale(1)`;
-//         title.style.top = `35vh`;
-//         title.style.position = `absolute`;
-//         lineRb.style.transform = `scale(0.8) rotate(0)`;
-//     } else {
-//         title.style.transform = `scale(${Math.max(0.25, (1 - (scrollY - ht * 0.35) * 0.001))})`;
-//         title.style.top = `5vh`;
-//         title.style.position = `fixed`;
-//         lineRb.style.transform = `scale(${Math.max(0.5, (0.8 - (scrollY - ht * 0.35) * 0.006))}) rotate(${-(scrollY - window.innerHeight * 0.35) * 0.4}deg)`;  
-//     }
-//     if (scrollY < ht * 1.2) {
-//         intro.style.opacity = `0`;
-//     } else if (scrollY < ht * 2.2) {
-//         intro.style.opacity = `1`;
-//         intro.style.height = `${(scrollY - ht * 1.2)}px`;
-//     } else {
-//         intro.style.opacity = `${Math.max(0, 1 - ((scrollY - ht * 2.2) / (ht * 2.2)) * 5)}`;
-//         if (scrollY > ht * 3) intro.style.height = `0`;
-//     }
-//     if (scrollY < ht) {
-//         lineRs.style.opacity = `0`;
-//     } else if (scrollY < ht * 1.8) {
-//         lineRs.style.opacity = `${(scrollY - ht) / (ht * 1.5)}`;
-//     } else {
-//         lineRs.style.opacity = `1`;
-//     }
-// });
-// window.scrollBy({
-//     top: windowH * 0.7,
-//     left: 0,
-//     behavior: "smooth",
-// });
