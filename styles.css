@@ -281,7 +281,7 @@ label > div:hover {
   padding: 0;
   width: 100%;
   font-size: 2rem;
-  transform: 0;
+  transform: none;
   transition: transform 300ms ease-in-out 0ms;}
 
 .contact-container a:hover {
@@ -326,7 +326,7 @@ label > div:hover {
 .project-container {
   display: flex;
   justify-content: left;
-  align-items: top;
+  align-items: flex-start;
   flex-wrap: wrap;
   margin: auto;
   padding: 0 10px;
@@ -341,7 +341,7 @@ label > div:hover {
   flex-direction: column;
   flex-wrap: wrap;
   justify-content: left;
-  align-items: top;
+  align-items: flex-start;
   overflow: scroll;
   gap: 10px;
   margin: 0;
