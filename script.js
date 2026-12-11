@@ -1,6 +1,11 @@
-// const aspectRatio = 2160 / 1620; // Width/Height
-// var clientWidth = document.body.clientWidth;
-// var clientHeight = document.body.clientHeight;
+// PORTRAIT ---> start the swipeable room centred
+// Same query as the CSS stage; other layouts overflow slightly (labels) and must not be scrolled.
+const isPortrait = window.matchMedia("(max-aspect-ratio: 1 / 1)").matches;
+const root = document.scrollingElement;
+const swipeHint = document.getElementById("swipe_hint");
+if (isPortrait) {
+    root.scrollTo({ left: (root.scrollWidth - root.clientWidth) / 2, behavior: "instant" });
+}
 
 // PAGE START ---> VIDEO END
 const video = document.getElementById("intro_video");
@@ -8,8 +13,8 @@ const monster = document.getElementById("monster");
 const flower = document.getElementById("flower");
 const wdate = document.getElementById("word_date");
 video.addEventListener("ended", () => {
-    setTimeout(() => { 
-        video.style.display = `none`; 
+    setTimeout(() => {
+        video.style.display = `none`;
         monster.style.display = `block`;
         flower.style.display = `block`;
         wdate.style.display = `flex`;
@@ -18,21 +23,36 @@ video.addEventListener("ended", () => {
     ["bg_room_dark", "bg_small", "bg_large"].forEach((name) => {
         new Image().src = `./img/${name}.webp`;
     });
+    // SWIPE HINT until the first scroll (portrait stage only)
+    if (isPortrait) {
+        swipeHint.classList.add("show");
+        window.addEventListener("scroll", () => swipeHint.classList.remove("show"), { once: true });
+    }
 });
-// MONSTER direction
+// MONSTER direction (pointer events cover both mouse and touch)
 const monsterLeft = document.querySelector(".lf-ver");
 const monsterRight = document.querySelector(".rt-ver");
-document.addEventListener("mousemove", (e) => {
-    var clientWidth = document.body.clientWidth;
-    var mouseX = e.clientX;
-    if (mouseX > clientWidth / 2) {
+function faceMonster(e) {
+    const rect = monster.getBoundingClientRect();
+    if (e.clientX > rect.left + rect.width / 2) {
         monsterLeft.style.display = `none`;
         monsterRight.style.display = `flex`;
     } else {
         monsterLeft.style.display = `flex`;
         monsterRight.style.display = `none`;
     }
-});
+}
+document.addEventListener("pointermove", faceMonster);
+document.addEventListener("pointerdown", faceMonster);
+
+// TOUCH LABELS ---> touch screens have no hover, so labels show while <body> has `show-labels`
+const isTouch = window.matchMedia("(hover: none)").matches;
+const guide = document.getElementById("guide");
+function setupTouchLabels() {
+    // each tap on the guide (?) shows / hides every label
+    guide.addEventListener("click", () => document.body.classList.toggle("show-labels"));
+}
+if (isTouch) setupTouchLabels();
 // PAGE WINDOWS
 const about = document.getElementById("page_about");
 var phone = document.getElementById("check_phone");
@@ -94,7 +114,7 @@ var curr = new Date();
 date.innerText = curr.getDate();
 video.addEventListener("play", () => {
     date.style.opacity = `0.6`;
-});
+}, { once: true });
 // LIGHT
 const light = document.getElementById("check_light");
 const body = document.querySelector("body");

@@ -10,16 +10,13 @@
   font-style: normal;
 }
 
+/* 100vh, not 100%: objects are positioned in vh, and on mobile 100% shrinks while the
+   browser toolbar is showing, which would leave the background shorter than the objects */
 html, body {
   margin: 0;
   padding: 0;
-  height: 100%;
+  height: 100vh;
   overflow: hidden;
-}
-
-html {
-  min-width: 675px;
-  min-height: 500px;
 }
 
 body {
@@ -685,5 +682,156 @@ label > div:hover {
     opacity: 0;
     z-index: -1;
     transition: opacity 300ms ease-in-out 200ms;
+  }
+}
+
+/* SWIPE HINT (portrait only) */
+#swipe_hint {
+  display: none;
+}
+
+/* --- if Portrait: the room becomes a horizontally swipeable 4:3 stage */
+/* Objects are re-anchored from the viewport centre (50vw) to the stage centre. */
+@media (max-aspect-ratio: 1 / 1) {
+  :root {
+    --stage-w: 133.333vh;
+    --stage-c: 66.667vh;
+  }
+
+  /* body's background is painted on the canvas and sized to the root box, so the root
+     must span the whole stage (keeps z-index: -1 labels above the background) */
+  html {
+    width: var(--stage-w);
+    overflow-x: auto;
+    overflow-y: hidden;
+  }
+
+  body {
+    width: var(--stage-w);
+    height: 100vh;
+    overflow: visible;
+    background-attachment: scroll;
+    background-size: 100% 100%;
+  }
+
+  #guide {
+    position: fixed;
+  }
+
+  .monster-container {
+    left: calc(var(--stage-c) - 8vh);
+  }
+
+  /* full-canvas sprite aligned by offset instead of background-attachment: fixed */
+  .monster {
+    background-attachment: scroll;
+    background-size: var(--stage-w) 100vh;
+    background-position: calc(8vh - var(--stage-c)) -37.5vh;
+  }
+
+  #phone {
+    right: auto;
+    left: calc(var(--stage-c) + 36vh);
+  }
+
+  #laptop {
+    left: calc(var(--stage-c) - 49vh);
+  }
+
+  #light {
+    right: auto;
+    left: calc(var(--stage-c) + 38.2vh);
+  }
+
+  .calendar {
+    right: auto;
+    left: calc(var(--stage-c) + 27vh);
+  }
+
+  #flower {
+    left: calc(var(--stage-c) - 52vh);
+  }
+
+  /* panels shrink to fit the screen but keep their original aspect ratio (bg is sized by width) */
+  .page-s,
+  .page-l {
+    position: fixed;
+    --ps-w: min(50vh, 92vw);
+    --pl-w: min(100vh, 92vw);
+  }
+
+  .page-s {
+    width: var(--ps-w);
+    height: calc(var(--ps-w) * 1.6);
+    top: calc(51vh - var(--ps-w) * 0.8);
+    left: calc(50vw - var(--ps-w) * 0.45);
+  }
+
+  .page-s .page-close {
+    font-size: calc(var(--ps-w) * 0.084);
+  }
+
+  .page-l {
+    width: var(--pl-w);
+    height: calc(var(--pl-w) * 0.8);
+    top: calc(51vh - var(--pl-w) * 0.4);
+    left: calc(50vw - var(--pl-w) / 2);
+  }
+
+  .page-l .page-close {
+    font-size: calc(var(--pl-w) * 0.042);
+  }
+
+  .page-l .page-title {
+    font-size: calc(var(--pl-w) * 0.06);
+  }
+
+  .img-title {
+    font-size: calc(var(--pl-w) * 0.03);
+  }
+
+  #swipe_hint {
+    display: block;
+    position: fixed;
+    bottom: 8vh;
+    left: 0;
+    right: 0;
+    text-align: center;
+    font-size: 1.2rem;
+    color: #786b59;
+    opacity: 0;
+    pointer-events: none;
+    transition: opacity 600ms ease-in-out 0ms;
+  }
+
+  #swipe_hint.show {
+    opacity: 0.8;
+  }
+}
+
+/* --- if Touch: no hover, so enlarge small tap targets and reveal labels via body.show-labels */
+@media (hover: none) {
+  #phone::before,
+  #light::before,
+  .calendar::before {
+    content: "";
+    position: absolute;
+    inset: -12px;
+  }
+
+  /* mobile browsers keep :hover stuck after a tap, so the guide toggle must not depend on it */
+  body:not(.show-labels) #guide:hover ~ #monster::after,
+  body:not(.show-labels) #guide:hover ~ label #phone::after,
+  body:not(.show-labels) #guide:hover ~ label #laptop::after,
+  body:not(.show-labels) #guide:hover ~ label #light::after {
+    opacity: 0;
+  }
+
+  body.show-labels #monster::after,
+  body.show-labels #phone::after,
+  body.show-labels #laptop::after,
+  body.show-labels #light::after,
+  body.show-labels #word_date {
+    opacity: 1;
   }
 }
