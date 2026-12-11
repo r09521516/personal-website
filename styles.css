@@ -484,6 +484,23 @@ label > div:hover {
   opacity: 0;
 }
 
+/* LIGHT OFF (light switch toggles body.dark) */
+body.dark {
+  background-image: url("./img/bg_room_dark.webp");
+}
+
+body.dark #date {
+  color: #716552;
+}
+
+body.dark #flower {
+  opacity: 0.5;
+}
+
+body.dark #flower:hover {
+  opacity: 0;
+}
+
 /* WORDS */
 
 #monster::after {

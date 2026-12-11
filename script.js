@@ -85,20 +85,9 @@ date.innerText = curr.getDate();
 video.addEventListener("play", () => {
     date.style.opacity = `0.6`;
 }, { once: true });
-// LIGHT
+// LIGHT ---> dark room colours live in CSS under body.dark
 const light = document.getElementById("check_light");
-const body = document.querySelector("body");
-light.addEventListener("change", (e) => {
-    if (e.target.checked) {
-        body.style.backgroundImage = `url("./img/bg_room_dark.webp")`;
-        date.style.color = `#716552`;
-        flower.style.opacity = `0.5`;
-    } else {
-        body.style.backgroundImage = `url("./img/bg_room.webp")`;
-        date.style.color = `#9e9280`;
-        flower.style.opacity = `1`;
-    }
-});
+light.addEventListener("change", () => document.body.classList.toggle("dark", light.checked));
 
 // const title = document.getElementById("name-title");
 // const intro = document.getElementById("intro");
