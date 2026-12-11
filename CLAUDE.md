@@ -16,13 +16,13 @@ There are no tests, linter, or formatter. To verify a change, load the page in a
 
 ## Architecture
 
-Three files: `index.html`, `styles.css`, `script.js` (globals, no modules). Assets are in `img/`, and paths must use the `./img/...` form, which recent commits fixed for GitHub Pages.
+Three files: `index.html`, `styles.css`, `script.js` (globals, no modules). Assets are in `img/`, and paths must use the `./img/...` form, which recent commits fixed for GitHub Pages. The About panel's resume link points to `./Resume-EN.pdf` in the repo root, a copy of the user's resume; replace that file to update it.
 
 **Images are WebP.** The original PNGs are kept in `img/original_png/`, and nothing references them. `flower`, `guide`, and every `word_*` image are *animated* PNGs. Convert those with `ffmpeg -c:v libwebp_anim -loop 0`, because `cwebp` silently keeps only the first frame. The overlays use lossless encoding, while the backgrounds and `guide` use lossy at quality 80.
 
 **Link preview:** `<head>` has Open Graph tags. `img/og-image.jpg` is a 1200×630 screenshot of the room with all labels shown, taken in the post-intro state. Regenerate it if the room art changes. `og:image` must stay an absolute URL.
 
-**Intro sequence:** `#intro_video` (`img/intro.MP4`) autoplays muted. On `ended`, script.js hides it and shows `#monster`, `#flower`, and `#word_date`, which CSS hides by default with `display: none`.
+**Intro sequence:** `#intro_video` (`img/intro.MP4`) autoplays muted. On `ended`, script.js hides it and shows `#monster`, `#flower`, and `#word_date`, which CSS hides by default with `display: none`. The same handler preloads the images that aren't needed until the user interacts (`bg_room_dark`, `bg_small`, `bg_large`). In portrait it also shows `#swipe_hint` until the first scroll. The calendar's `#date` is filled in with today's day of the month.
 
 **Panels (About / Contact / Projects):** `#page_about`, `#page_contact` and `#page_project` are `role="dialog"`. They are shown and hidden only through `showPanel(panel, trigger)` and `hidePanel()` in script.js.
 - `openPanel` is the single record of which panel is open. While it is set, `showPanel` does nothing, the `#phone`/`#laptop` buttons are `disabled`, and the monster gets `aria-disabled`.
@@ -53,8 +53,8 @@ When you move or resize an element, update **every** block (vw, vh, and the port
 
 GitHub Pages from `main` (`github.com/r09521516/personal-website`). Pushing to `main` deploys.
 
+`tasks/todo.md` holds only the current task's plan. When a task is finished, its plan and results replace the previous contents in a separate `docs: replace task plan with … plan and results` commit.
+
 ## Known gaps
 
-- The resume link has `href=""`.
 - There is no favicon. The old link pointed at a file that didn't exist, so it was removed.
-- script.js contains large commented-out blocks left over from an earlier scroll-based design. Ignore them.
