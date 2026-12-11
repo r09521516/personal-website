@@ -55,29 +55,43 @@ if (isTouch) setupTouchLabels();
 const about = document.getElementById("page_about");
 const contact = document.getElementById("page_contact");
 const project = document.getElementById("page_project");
-const phone = document.getElementById("check_phone");
-const laptop = document.getElementById("check_laptop");
+const phone = document.getElementById("phone");
+const laptop = document.getElementById("laptop");
 let openPanel = null;
-function showPanel(panel) {
+let opener = null;
+function showPanel(panel, trigger) {
     if (openPanel) return;
     openPanel = panel;
+    opener = trigger;
     panel.style.display = "flex";
     // always start at the top: reset scroll after showing (a hidden element can't be scrolled)
     panel.querySelectorAll(".about-container, .contact-container, .projects")
         .forEach((box) => box.scrollTo({ top: 0, left: 0, behavior: "instant" }));
     phone.disabled = laptop.disabled = true;
+    monster.setAttribute("aria-disabled", "true");
+    panel.querySelector(".page-close").focus({ preventScroll: true });
 }
 function hidePanel() {
     if (!openPanel) return;
     openPanel.style.display = "none";
     openPanel = null;
-    phone.checked = laptop.checked = false;
     phone.disabled = laptop.disabled = false;
+    monster.removeAttribute("aria-disabled");
+    opener.focus({ preventScroll: true });   // back to the object that opened the panel
 }
-monster.addEventListener("click", () => showPanel(about));    // MONSTER ---> ABOUT
-phone.addEventListener("change", () => showPanel(contact));   // PHONE ---> CONTACT
-laptop.addEventListener("change", () => showPanel(project));  // LAPTOP ---> PROJECT
+monster.addEventListener("click", () => showPanel(about, monster));     // MONSTER ---> ABOUT
+monster.addEventListener("keydown", (e) => {                            // monster is a div: act like a button
+    if (e.key === "Enter" || e.key === " ") {
+        e.preventDefault();
+        showPanel(about, monster);
+    }
+});
+phone.addEventListener("click", () => showPanel(contact, phone));      // PHONE ---> CONTACT
+laptop.addEventListener("click", () => showPanel(project, laptop));    // LAPTOP ---> PROJECT
 document.querySelectorAll(".page-close").forEach((btn) => btn.addEventListener("click", hidePanel));
+document.addEventListener("keydown", (e) => {
+    if (e.key === "Escape") hidePanel();
+});
 
 // CALENDAR
 const date = document.getElementById("date");
@@ -86,5 +100,8 @@ video.addEventListener("play", () => {
     date.style.opacity = "0.6";
 }, { once: true });
 // LIGHT ---> dark room colours live in CSS under body.dark
-const light = document.getElementById("check_light");
-light.addEventListener("change", () => document.body.classList.toggle("dark", light.checked));
+const light = document.getElementById("light");
+light.addEventListener("click", () => {
+    const dark = document.body.classList.toggle("dark");
+    light.setAttribute("aria-pressed", String(!dark));   // pressed = light on
+});

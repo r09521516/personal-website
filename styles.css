@@ -10,6 +10,22 @@
   padding: 0;
 }
 
+/* buttons look exactly like the plain objects they replaced */
+button {
+  appearance: none;
+  background: none;
+  border: 0;
+  color: inherit;
+  font: inherit;
+  cursor: pointer;
+}
+
+/* keyboard focus: visible ring (mouse and touch don't trigger :focus-visible) */
+:focus-visible {
+  outline: 2px dashed #786b59;
+  outline-offset: 4px;
+}
+
 .jockey-one-regular {
   font-family: "Jockey One", sans-serif;
   font-weight: 400;
@@ -203,14 +219,6 @@ video {
 
 .bw-txt span {
   padding: 0 0.3rem;
-}
-
-input {
-  display: none;
-}
-
-label > div:hover {
-  cursor: pointer;
 }
 
 /* PHONE ---> Contact */
@@ -501,13 +509,17 @@ body.dark #flower:hover {
 }
 /* 526px 437px */
 #guide:hover ~ #monster::after,
-#guide:hover ~ label #phone::after,
-#guide:hover ~ label #laptop::after,
-#guide:hover ~ label #light::after,
+#guide:hover ~ #phone::after,
+#guide:hover ~ #laptop::after,
+#guide:hover ~ #light::after,
 #monster:hover::after,
 #phone:hover::after,
 #laptop:hover::after,
-#light:hover::after {
+#light:hover::after,
+#monster:focus-visible::after,
+#phone:focus-visible::after,
+#laptop:focus-visible::after,
+#light:focus-visible::after {
   opacity: 1;
 }
 
@@ -793,9 +805,9 @@ body.dark #flower:hover {
 
   /* mobile browsers keep :hover stuck after a tap, so the guide toggle must not depend on it */
   body:not(.show-labels) #guide:hover ~ #monster::after,
-  body:not(.show-labels) #guide:hover ~ label #phone::after,
-  body:not(.show-labels) #guide:hover ~ label #laptop::after,
-  body:not(.show-labels) #guide:hover ~ label #light::after {
+  body:not(.show-labels) #guide:hover ~ #phone::after,
+  body:not(.show-labels) #guide:hover ~ #laptop::after,
+  body:not(.show-labels) #guide:hover ~ #light::after {
     opacity: 0;
   }
 

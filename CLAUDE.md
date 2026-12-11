@@ -22,16 +22,18 @@ Three files: `index.html`, `styles.css`, `script.js` (globals, no modules). Asse
 
 **Intro sequence:** `#intro_video` (`img/intro.MP4`) autoplays muted. On `ended`, script.js hides it and shows `#monster`, `#flower`, and `#word_date`, which CSS hides by default with `display: none`.
 
-**Panels (About / Contact / Projects):** these are opened with JavaScript that sets `style.display` on `#page_about`, `#page_contact`, and `#page_project`. CSS `:checked` is not involved.
-- The monster's click handler opens About.
-- `#check_phone` and `#check_laptop` are hidden checkboxes whose `<label>` wraps the clickable `#phone` or `#laptop` div. Their `change` events open Contact or Projects.
-- While one panel is open, the other checkboxes are set to `disabled` so only one panel can be open at a time. Each close button (`#*_close`) reverses this and unchecks its checkbox. If you add a panel, keep this disable/enable bookkeeping consistent across all handlers.
+**Panels (About / Contact / Projects):** `#page_about`, `#page_contact` and `#page_project` are `role="dialog"`. They are shown and hidden only through `showPanel(panel, trigger)` and `hidePanel()` in script.js.
+- `openPanel` is the single record of which panel is open. While it is set, `showPanel` does nothing, the `#phone`/`#laptop` buttons are `disabled`, and the monster gets `aria-disabled`.
+- Triggers: monster (a `div` with `role="button"`, which also opens on Enter/Space) → About; `#phone` button → Contact; `#laptop` button → Projects.
+- Opening a panel resets its scroll containers to the top and focuses its `.page-close` button. Escape or a close button calls `hidePanel()`, which returns focus to the trigger.
 
-**Light toggle:** `#check_light` swaps `body.style.backgroundImage` between `bg_room.png` and `bg_room_dark.png` with inline styles, and also changes the date color and the flower's opacity. There is no theme class.
+**Light toggle:** the `#light` button toggles `body.dark` and `aria-pressed` (pressed = light on). The dark background, date colour and flower opacity are CSS rules under `body.dark`.
+
+**Buttons:** a `button` reset in styles.css makes the buttons look like the plain divs they replaced. `:focus-visible` adds a dashed outline and shows the focused object's label, but only for keyboard use.
 
 **Monster facing:** `pointermove` and `pointerdown` handlers show `.lf-ver` or `.rt-ver` depending on which side of the monster the pointer is on. This covers both mouse and touch.
 
-**Hover labels / guide:** each interactive element has a CSS `::after` that shows a handwritten label image (`word_*.webp`) on hover. Hovering `#guide` shows all of them at once through general-sibling selectors (`#guide:hover ~ label #phone::after`), so these elements need to stay later DOM siblings of `#guide`. The labels use `z-index: -1`, so they only show because body's background is painted on the canvas. Never give `html` its own background.
+**Hover labels / guide:** each interactive element has a CSS `::after` that shows a handwritten label image (`word_*.webp`) on hover. Hovering `#guide` shows all of them at once through general-sibling selectors (`#guide:hover ~ #phone::after`), so these elements need to stay later DOM siblings of `#guide`. The labels use `z-index: -1`, so they only show because body's background is painted on the canvas. Never give `html` its own background.
 
 **Touch** (`@media (hover: none)`): tapping the guide toggles `body.show-labels`, which shows every label. Mobile browsers keep `:hover` stuck after a tap, so on touch the guide-hover rule is overridden unless `show-labels` is set. Small targets (`#phone`, `#light`, `.calendar`) get an invisible `::before` that enlarges the area you can tap.
 
@@ -52,5 +54,5 @@ GitHub Pages from `main` (`github.com/r09521516/personal-website`). Pushing to `
 ## Known gaps
 
 - The resume link has `href=""`.
-- `test.ico` (the favicon) does not exist.
+- There is no favicon. The old link pointed at a file that didn't exist, so it was removed.
 - script.js contains large commented-out blocks left over from an earlier scroll-based design. Ignore them.
