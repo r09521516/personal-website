@@ -62,6 +62,9 @@ function showPanel(panel) {
     if (openPanel) return;
     openPanel = panel;
     panel.style.display = "flex";
+    // always start at the top: reset scroll after showing (a hidden element can't be scrolled)
+    panel.querySelectorAll(".about-container, .contact-container, .projects")
+        .forEach((box) => box.scrollTo({ top: 0, left: 0, behavior: "instant" }));
     phone.disabled = laptop.disabled = true;
 }
 function hidePanel() {
