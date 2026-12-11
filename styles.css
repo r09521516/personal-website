@@ -752,42 +752,70 @@ label > div:hover {
     left: calc(var(--stage-c) - 52vh);
   }
 
-  /* panels shrink to fit the screen but keep their original aspect ratio (bg is sized by width) */
+  /* all panels use the tall paper (bg_small), shrunk to fit the screen at its aspect ratio */
   .page-s,
   .page-l {
     position: fixed;
     --ps-w: min(50vh, 92vw);
-    --pl-w: min(100vh, 92vw);
-  }
-
-  .page-s {
     width: var(--ps-w);
     height: calc(var(--ps-w) * 1.6);
     top: calc(51vh - var(--ps-w) * 0.8);
     left: calc(50vw - var(--ps-w) * 0.45);
   }
 
-  .page-s .page-close {
+  .page-s .page-close,
+  .page-l .page-close {
+    right: 16.5%;
     font-size: calc(var(--ps-w) * 0.084);
   }
 
+  /* PROJECTS: single column, scrolls vertically */
   .page-l {
-    width: var(--pl-w);
-    height: calc(var(--pl-w) * 0.8);
-    top: calc(51vh - var(--pl-w) * 0.4);
-    left: calc(50vw - var(--pl-w) / 2);
+    background-image: url("./img/bg_small.webp");
+    background-size: 250%;
   }
 
-  .page-l .page-close {
-    font-size: calc(var(--pl-w) * 0.042);
+  .project-container {
+    display: block;
+    margin: 30% auto 0;
+    padding: 0;
+    top: 0;
+    width: 62%;
+    height: 70%;
   }
 
-  .page-l .page-title {
-    font-size: calc(var(--pl-w) * 0.06);
+  .project-container .page-title {
+    margin-bottom: 0.75rem;
+  }
+
+  .projects {
+    flex-direction: column;
+    flex-wrap: nowrap;
+    overflow-x: hidden;
+    overflow-y: auto;
+    gap: 14px;
+    padding: 0;
+    height: calc(100% - 4.25rem);
+  }
+
+  .project-tile {
+    flex: none;
+    width: 100%;
+    height: auto;
+    border-radius: 16px;
+  }
+
+  .project-tile img {
+    display: block;
+    height: auto;
+    aspect-ratio: 1 / 1;
+    object-position: top;
+    border-radius: 12px 12px 0 0;
   }
 
   .img-title {
-    font-size: calc(var(--pl-w) * 0.03);
+    margin: 8px 0 10px;
+    font-size: 1.1rem;
   }
 
   #swipe_hint {
