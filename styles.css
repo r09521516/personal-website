@@ -335,20 +335,25 @@ video {
   transition: 300ms ease-in-out 0ms;
 }
 
+/* column: image on top, title centred in whatever height is left */
 .project-tile a {
+  display: flex;
+  flex-direction: column;
+  height: 100%;
   text-decoration: none;
 }
 
 .project-tile img {
   width: 100%;
   height: 84%;
+  flex: none;
   opacity: 80%;
   object-fit: cover;
   border-radius: 20px 20px 0 0;
 }
 
 .img-title {
-  margin: 3% 0 auto;
+  margin: auto 0;
   color: #786b59;
   font-size: 3vh;
   font-weight: bold;
@@ -643,6 +648,12 @@ body.dark #flower:hover {
     width: 82%;
     height: 75%;
     max-height: none;
+  }
+
+  /* long project titles: smaller, so title and hover brackets stay on one line */
+  .img-title.long-title {
+    font-size: 2.5vh;
+    white-space: nowrap;
   }
 }
 
