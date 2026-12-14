@@ -37,14 +37,14 @@ Three files: `index.html`, `styles.css`, `script.js` (globals, no modules). Asse
 
 **Hover labels / guide:** each interactive element has a CSS `::after` that shows a handwritten label image (`word_*.webp`) on hover. Hovering `#guide` shows all of them at once through general-sibling selectors (`#guide:hover ~ #phone::after`), so these elements need to stay later DOM siblings of `#guide`. The labels use `z-index: -1`, so they only show because body's background is painted on the canvas. Never give `html` its own background.
 
-**Touch** (`@media (hover: none)`): tapping the guide toggles `body.show-labels`, which shows every label. Mobile browsers keep `:hover` stuck after a tap, so on touch the guide-hover rule is overridden unless `show-labels` is set. Small targets (`#phone`, `#light`, `.calendar`) get an invisible `::before` that enlarges the area you can tap.
+**Touch** (`@media (hover: none)`): tapping the guide toggles `body.show-labels`, which shows every label. Mobile browsers keep `:hover` stuck after a tap, so on touch the guide-hover rule is overridden unless `show-labels` is set. Small targets (`#phone`, `#light`, `.calendar`, `.page-close`) get an invisible `::before` that enlarges the area you can tap.
 
 ## Layout
 
 Every element is absolutely positioned over a background image that is 2160×1620. `html` and `body` are `100vh`, not `100%`. On mobile, `100%` shrinks while the browser toolbar is showing, which would leave the background out of line with the vh-positioned objects.
 - The default rules size and position elements in **`vw`** units, for viewports wider than 2160:1620.
 - `@media (max-aspect-ratio: 2160 / 1620)` repeats every position in **`vh`** units, using the `word_*.webp` label variants instead of `word_*_d.webp`.
-- `@media (orientation: landscape) and (max-height: 500px)` (phone landscape) gives About and Contact (`.page-s`) the same wide `bg_large` paper, size and content box as Projects.
+- `@media (orientation: landscape) and (max-height: 500px)` (phone landscape) gives About the same wide `bg_large` paper, size and content box as Projects. Contact always uses the tall `bg_small` paper, so its text shrinks here to fit.
 - `@media (max-aspect-ratio: 1 / 1)` (portrait) turns `html` and `body` into a horizontally scrolling 4:3 stage, `--stage-w: 133.333vh` wide. Objects are re-anchored from `50vw` to `--stage-c: 66.667vh`. Objects positioned with `right:` are converted to `left:`, because `right` is measured from the viewport, not the stage. script.js centres the stage on load using the same media query. Panels become `position: fixed` and shrink to `min(…vh, 92vw)` while keeping their aspect ratio.
 
 `header` and `#guide` are `position: fixed` to the viewport at every aspect ratio. On touch screens (`hover: none`) the guide also shares the header's height rule (`7%`, at least 50px), so keep those two in step. With a mouse the guide is larger and sized in the vw and vh blocks.

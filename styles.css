@@ -631,21 +631,20 @@ body.dark #flower:hover {
   }
 }
 
-/* --- if Phone landscape: About / Contact use the wide paper, same as Projects */
+/* --- if Phone landscape: About uses the wide paper, same as Projects; Contact stays tall */
 @media (orientation: landscape) and (max-height: 500px) {
-  .page-s {
+  #page_about {
     width: 100vh;
     left: calc(50vw - 50vh);
     background-image: url("./img/bg_large.webp");
     background-size: 122%;
   }
 
-  .page-s .page-close {
+  #page_about .page-close {
     right: 5%;
   }
 
-  .about-container,
-  .contact-container {
+  .about-container {
     margin: auto;
     padding: 0 10px;
     position: relative;
@@ -653,6 +652,32 @@ body.dark #flower:hover {
     width: 82%;
     height: 75%;
     max-height: none;
+  }
+
+  /* the tall paper is only about 200px wide here: shrink the text so it fits without scrolling */
+  .contact-container {
+    margin: 24% 0 0 11%;
+    padding-right: 0;
+    width: 70%;
+    height: 76%;
+    max-height: none;
+  }
+
+  .contact-container .page-title {
+    font-size: 5.5vh;
+  }
+
+  .contact-container a {
+    font-size: 4.4vh;
+  }
+
+  .contact-container .contact-p {
+    top: 0;
+    font-size: max(2.8vh, 10px);
+  }
+
+  .contact-container hr {
+    margin: 1.6vh 0;
   }
 
   /* long project titles: smaller, so title and hover brackets stay on one line */
@@ -819,7 +844,8 @@ body.dark #flower:hover {
 
   #phone::before,
   #light::before,
-  .calendar::before {
+  .calendar::before,
+  .page-close::before {
     content: "";
     position: absolute;
     inset: -12px;
