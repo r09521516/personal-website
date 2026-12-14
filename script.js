@@ -1,18 +1,40 @@
 // PORTRAIT ---> start the swipeable room centred
 // Same query as the CSS stage; other layouts overflow slightly (labels) and must not be scrolled.
-const isPortrait = window.matchMedia("(max-aspect-ratio: 1 / 1)").matches;
+const portrait = window.matchMedia("(max-aspect-ratio: 1 / 1)");
 const root = document.scrollingElement;
 const swipeHint = document.getElementById("swipe_hint");
-if (isPortrait) {
-    root.scrollTo({ left: (root.scrollWidth - root.clientWidth) / 2, behavior: "instant" });
+const roomCentre = () => (root.scrollWidth - root.clientWidth) / 2;
+function centreRoom() {
+    if (!portrait.matches) return;
+    root.scrollTo({ left: roomCentre(), behavior: "instant" });
 }
+// on reload the browser would otherwise put back the last scroll position, undoing the centring
+history.scrollRestoration = "manual";
+centreRoom();
 
 // PAGE START ---> VIDEO END
 const video = document.getElementById("intro_video");
 const monster = document.getElementById("monster");
 const flower = document.getElementById("flower");
 const wdate = document.getElementById("word_date");
+// no page scrolling during the intro: html.intro in CSS, plus blocking finger drags for iOS
+// (pinch zoom and scrolling inside an open panel still work)
+function blockDrag(e) {
+    if (e.touches.length === 1 && !e.target.closest('[role="dialog"]')) e.preventDefault();
+}
+root.classList.add("intro");
+document.addEventListener("touchmove", blockDrag, { passive: false });
+function unlockScroll() {
+    root.classList.remove("intro");
+    document.removeEventListener("touchmove", blockDrag);
+    centreRoom();   // the room always starts centred, even if the screen was rotated meanwhile
+}
+// the video may never play (e.g. iPhone Low Power Mode): don't leave the page locked
+video.play().catch(() => {
+    if (video.paused) unlockScroll();
+});
 video.addEventListener("ended", () => {
+    unlockScroll();
     video.style.display = "none";
     monster.style.display = "block";
     flower.style.display = "block";
@@ -21,10 +43,15 @@ video.addEventListener("ended", () => {
     ["bg_room_dark", "bg_small", "bg_large"].forEach((name) => {
         new Image().src = `./img/${name}.webp`;
     });
-    // SWIPE HINT until the first scroll (portrait stage only)
-    if (isPortrait) {
+    // SWIPE HINT until the user swipes (portrait stage only)
+    if (portrait.matches) {
         swipeHint.classList.add("show");
-        window.addEventListener("scroll", () => swipeHint.classList.remove("show"), { once: true });
+        // centreRoom() fires a scroll event too, so wait until the room really leaves the centre
+        window.addEventListener("scroll", function hideHint() {
+            if (Math.abs(root.scrollLeft - roomCentre()) < 10) return;
+            swipeHint.classList.remove("show");
+            window.removeEventListener("scroll", hideHint);
+        });
     }
 });
 // MONSTER direction (pointer events cover both mouse and touch)

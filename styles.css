@@ -39,6 +39,11 @@ html, body {
   overflow: hidden;
 }
 
+/* while the intro video plays: no page scrolling (script.js also blocks finger drags) */
+html.intro {
+  overflow: hidden;
+}
+
 body {
   font-family: "Jockey One", sans-serif;
   font-weight: 400;
