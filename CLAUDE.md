@@ -47,7 +47,7 @@ Every element is absolutely positioned over a background image that is 2160×162
 - `@media (orientation: landscape) and (max-height: 500px)` (phone landscape) gives About and Contact (`.page-s`) the same wide `bg_large` paper, size and content box as Projects.
 - `@media (max-aspect-ratio: 1 / 1)` (portrait) turns `html` and `body` into a horizontally scrolling 4:3 stage, `--stage-w: 133.333vh` wide. Objects are re-anchored from `50vw` to `--stage-c: 66.667vh`. Objects positioned with `right:` are converted to `left:`, because `right` is measured from the viewport, not the stage. script.js centres the stage on load using the same media query. Panels become `position: fixed` and shrink to `min(…vh, 92vw)` while keeping their aspect ratio.
 
-`header` and `#guide` are the exception: both are `position: fixed` to the viewport and share one height rule (`7%`, at least 50px) at every aspect ratio. Keep the two in step.
+`header` and `#guide` are `position: fixed` to the viewport at every aspect ratio. On touch screens (`hover: none`) the guide also shares the header's height rule (`7%`, at least 50px), so keep those two in step. With a mouse the guide is larger and sized in the vw and vh blocks.
 
 The monster sprites are full-room images (2160×1620) cropped by `.monster-container`. They are aligned with `background-size`/`background-position` in the same units as the container (vw block and vh block), so moving the container means changing the offset too. Never use `background-attachment: fixed`: iOS measures it differently, which clips the monster.
 
