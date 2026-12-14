@@ -67,11 +67,13 @@ header > img {
   opacity: 70%;
 }
 
+/* same height rule as header, so the guide always matches the title */
 #guide {
-  width: 4vw;
-  height: 6vw;
-  position: absolute;
-  top: -8px;
+  height: 7%;
+  min-height: 50px;
+  aspect-ratio: 200 / 311;
+  position: fixed;
+  top: -4px;
   right: 5vw;
   z-index: 2;
   transition: 300ms ease-in-out 0ms;
@@ -85,7 +87,7 @@ header > img {
 }
 
 #guide:hover {
-  top: -1px;
+  top: 0;
 }
 
 .video-container {
@@ -532,11 +534,6 @@ body.dark #flower:hover {
 /* --- if Width smaller */
 @media (max-aspect-ratio: 2160 / 1620) {
   /* only what differs from the base (vw) rules: sizes, positions, label images */
-  #guide {
-    width: 5.3vh;
-    height: 8vh;
-  }
-
   .monster-container {
     width: 18.5vh;
     height: 20.5vh;
@@ -683,10 +680,6 @@ body.dark #flower:hover {
     height: 100vh;
     overflow: visible;
     background-size: 100% 100%;
-  }
-
-  #guide {
-    position: fixed;
   }
 
   .monster-container {
